@@ -190,7 +190,10 @@ textarea.in{min-height:64px;resize:vertical}
 @media(prefers-reduced-motion:reduce){.floater{animation-duration:120s}.floater svg,.pet-l{animation:none}}
 .keyscr{padding-top:18vh;max-width:420px}
 .keyscr h1{display:inline-block;margin-bottom:28px}
-.kalt{text-align:center;margin-top:18px}.kalt button{background:none;border:0;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
+.knote{font-size:13px;color:var(--mut);margin:-4px 0 18px;line-height:1.6}
+.ksub{font-size:17px;font-weight:400;margin:0 0 6px}
+.kalt{margin-top:30px;padding-top:22px;border-top:1.5px dashed var(--line);text-align:center}.kalt p{font-size:13px;color:var(--mut);margin:0 0 10px}
+.kback{text-align:center;margin-top:18px}.kback button{background:none;border:0;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
 .err{color:var(--red);font-weight:400;margin:8px 0}
 .fonts{display:grid;gap:8px}
 .fo{display:flex;justify-content:space-between;align-items:center;gap:10px;border:2px solid var(--line);border-radius:14px;background:var(--paper);padding:10px 14px;min-height:52px;cursor:pointer;text-align:left}
@@ -802,7 +805,7 @@ async function push(){
   try{const j=await api('save',{state:S,rev});rev=j.rev;lsSet('kk-rev',String(rev));dirty=false;setStatus('')}
   catch(e){
     if(e.code==='conflict'){adopt(e.data.state,e.data.rev);dirty=false;render();setStatus('ほかの端末の変更を読み込んだよ。必要ならもう一度操作してね')}
-    else if(e.code==='bad_key'){akey='';lsSet('kk-key','');renderKey('合言葉が変わったみたい。もう一度入れてね')}
+    else if(e.code==='bad_key'){akey='';lsSet('kk-key','');renderKey('パスワードが変わったみたい。もう一度入れてね')}
     else setStatus('保存できなかった（電波を確認してね）。次の操作でもう一度保存するよ');
   }
   pushing=false;if(again){again=false;push()}
@@ -810,28 +813,28 @@ async function push(){
 async function pull(){
   if(!API||!akey||dirty||pushing)return;
   try{const j=await api('load');if(j.rev!==rev){adopt(j.state,j.rev);render()}setStatus('')}
-  catch(e){if(e.code==='bad_key'){akey='';lsSet('kk-key','');renderKey('合言葉がちがうみたい')}else setStatus('オフラインで表示中')}
+  catch(e){if(e.code==='bad_key'){akey='';lsSet('kk-key','');renderKey('パスワードがちがうみたい')}else setStatus('オフラインで表示中')}
 }
-let kmode='in';
+let kmode='up';
 function renderKey(msg){
   const up=kmode==='up';
-  $('#app').innerHTML=`<div class="wrap keyscr"><h1>コツコツ</h1>${API?(up?`<label class="fld"><span>招待コード</span><input class="in" id="k-inv" autocomplete="off"></label><label class="fld"><span>自分の合言葉（6文字以上）</span><input class="in" id="k-in" type="password" autocomplete="new-password"></label><label class="fld"><span>もう一度</span><input class="in" id="k-in2" type="password" autocomplete="new-password"></label><button class="btn pri" style="width:100%" data-act="keyUp">合言葉を作ってはじめる</button><p class="kalt"><button data-act="kMode" data-v="in">合言葉を持っている人はこちら</button></p>`:`<label class="fld"><span>合言葉</span><input class="in" id="k-in" type="password" autocomplete="current-password"></label><button class="btn pri" style="width:100%" data-act="keyOk">はじめる</button><p class="kalt"><button data-act="kMode" data-v="up">はじめての人はこちら</button></p>`):'<p class="err">config.js に GAS のURLが入っていないよ</p>'}<p class="err" id="k-err"${msg?'':' hidden'}>${esc(msg||'')}</p></div>`;
+  $('#app').innerHTML=`<div class="wrap keyscr"><h1>コツコツ</h1>${API?(up?`<label class="fld"><span>招待コード</span><input class="in" id="k-inv" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label class="fld"><span>パスワード（自分で決める・6文字以上）</span><input class="in" id="k-in" type="password" autocomplete="new-password"></label><label class="fld"><span>パスワード（確認）</span><input class="in" id="k-in2" type="password" autocomplete="new-password"></label><p class="knote">※機種変更などでデータを引き継ぐときにも使うよ。メモしておいてね</p><button class="btn pri" style="width:100%" data-act="keyUp">はじめる</button><div class="kalt"><p>前のスマホで使っていた人</p><button class="btn plain" style="width:100%" data-act="kMode" data-v="in">パスワードでデータ引き継ぎ</button></div>`:`<h2 class="ksub">データ引き継ぎ</h2><p class="knote">前に決めたパスワードを入れてね</p><label class="fld"><span>パスワード</span><input class="in" id="k-in" type="password" autocomplete="current-password"></label><button class="btn pri" style="width:100%" data-act="keyOk">引き継ぐ</button><p class="kback"><button data-act="kMode" data-v="up">はじめての人はこちら</button></p>`):'<p class="err">config.js に GAS のURLが入っていないよ</p>'}<p class="err" id="k-err"${msg?'':' hidden'}>${esc(msg||'')}</p></div>`;
 }
 function kErr(t){const er=$('#k-err');if(er){er.hidden=false;er.textContent=t}}
 async function tryKey(){
   const v=($('#k-in')||{}).value||'';if(!v.trim())return;akey=v.trim();
   try{const j=await api('load');lsSet('kk-key',akey);adopt(j.state,j.rev);render()}
-  catch(e){akey='';kErr(e.code==='bad_key'?'合言葉がちがうよ':'つながらなかった。電波を確認してね')}
+  catch(e){akey='';kErr(e.code==='bad_key'?'パスワードがちがうよ':'つながらなかった。電波を確認してね')}
 }
 function starter(){return{tasks:[],subjects:[{n:'国語',c:'#de7f93'},{n:'数学',c:'#7397d6'},{n:'英語',c:'#a990d2'},{n:'理科',c:'#62b39b'},{n:'社会',c:'#dca066'},{n:'その他',c:'#a3979e'}],kinds:['自習','Classroom'],log:{},study:[],dlog:[],hideChart:false}}
 async function trySignup(){
   const inv=(($('#k-inv')||{}).value||'').trim(),v=(($('#k-in')||{}).value||'').trim(),v2=(($('#k-in2')||{}).value||'').trim();
   if(!inv)return kErr('招待コードを入れてね');
-  if(v.length<6)return kErr('合言葉は6文字以上にしてね');
-  if(v!==v2)return kErr('合言葉が2回で同じになってないよ');
+  if(v.length<6)return kErr('パスワードは6文字以上にしてね');
+  if(v!==v2)return kErr('パスワードが確認と同じになってないよ');
   akey=v;
   try{const j=await api('signup',{invite:inv,state:starter()});lsSet('kk-key',akey);adopt(j.state||starter(),j.rev);render()}
-  catch(e){akey='';kErr(e.code==='bad_invite'?'招待コードがちがうよ':e.code==='taken'?'その合言葉は使えないよ。別のにしてね':e.code==='short_key'?'合言葉は6文字以上にしてね':'つながらなかった。電波を確認してね')}
+  catch(e){akey='';kErr(e.code==='bad_invite'?'招待コードがちがうよ':e.code==='taken'?'そのパスワードは使えないよ。別のにしてね':e.code==='short_key'?'パスワードは6文字以上にしてね':'つながらなかった。電波を確認してね')}
 }
 const b64=blob=>new Promise((ok,ng)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=ng;fr.readAsDataURL(blob)});
 function closeSheet(){$('#ov').hidden=true;ed=null;imp=null;$('#sheet').innerHTML=''}
