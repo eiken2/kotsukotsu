@@ -406,7 +406,7 @@ if(!Array.isArray(S.subjects)||!S.subjects.length)S.subjects=DEF_SUBJ.map(([n,c]
 S.subjects.forEach(s=>{if(OLD_COL[s.c])s.c=OLD_COL[s.c]});
 dedupeCols();
 if(!Array.isArray(S.kinds)||!S.kinds.length)S.kinds=FIX_KIND.slice();
-FIX_KIND.forEach(k=>{if(!S.kinds.includes(k))S.kinds.unshift(k)});
+0;
 if(!S.log||typeof S.log!=='object')S.log={};
 if(!Array.isArray(S.study))S.study=[];
 if(!Array.isArray(S.dlog))S.dlog=[];
@@ -503,7 +503,7 @@ function stamp(sub,main){return;const p=main?[main,sub]:PRAISE[Math.floor(Math.r
 /* ---------- edit sheet ---------- */
 function openEdit(t){
   delArm=false;
-  ed=t?{goal:1,cnt:0,rep:'',...t,days:[...(t.days||[])],due:t.rep==='days'?(t.end||''):t.due}:{id:'',title:'',subject:subjNames()[0]||'その他',cls:'',due:selDay||today(),time:'',src:'自習',done:false,note:'',goal:1,cnt:0,rep:'',days:[]};
+  ed=t?{goal:1,cnt:0,rep:'',...t,days:[...(t.days||[])],due:t.rep==='days'?(t.end||''):t.due}:{id:'',title:'',subject:subjNames()[0]||'その他',cls:'',due:selDay||today(),time:'',src:S.kinds[0]||'自習',done:false,note:'',goal:1,cnt:0,rep:'',days:[]};
   ed.adding='';ed.tsec=null;renderEdit();$('#ov').hidden=false;initWheels();setTimeout(()=>{const i=$('#e-title');if(i&&!t)i.focus()},50);
 }
 function addRow(kind){
@@ -568,7 +568,7 @@ function reEd(){renderEdit();if(mgrKind)renderMgr()}
 function openMgr(k){readEdit();mgrKind=k;colOpen='';rmArm='';renderMgr();$('#ov2').hidden=false;setTimeout(()=>{const i=$('#m-new');if(i)i.focus()},60)}
 function closeMgr(){mgrKind='';colOpen='';$('#ov2').hidden=true;renderEdit()}
 function renderMgr(){
-  const k=mgrKind;const all=k==='subj'?S.subjects.map(s=>s.n):S.kinds.slice();const fixed=k==='subj'?(all.length<=1?all:[]):FIX_KIND;
+  const k=mgrKind;const all=k==='subj'?S.subjects.map(s=>s.n):S.kinds.slice();const fixed=all.length<=1?all:[];
   $('#sheet2').innerHTML=`<div class="shd"><h2>${k==='subj'?'科目':'種類'}を編集</h2><button class="x" data-act="mgrX" aria-label="とじる">×</button></div>
   <div class="addrow"><input class="in" id="m-new" maxlength="12" placeholder="${k==='subj'?'例：音楽、情報':'例：塾、検定'}" aria-label="新しい名前"><button type="button" class="btn pri" data-act="mgrAdd">追加</button></div>
   <ul class="ord">${all.map((m,i)=>`<li>${k==='subj'?`<button type="button" class="sw" data-act="colOpen" data-v="${esc(m)}" style="--c:${col(m)}" aria-label="${esc(m)}の色をかえる"></button>`:''}<span>${esc(m)}</span><button type="button" data-act="mvItem" data-k="${k}" data-v="${esc(m)}" data-d="-1" aria-label="${esc(m)}を上へ"${i?'':' disabled'}>▲</button><button type="button" data-act="mvItem" data-k="${k}" data-v="${esc(m)}" data-d="1" aria-label="${esc(m)}を下へ"${i<all.length-1?'':' disabled'}>▼</button>${fixed.includes(m)?'<i></i>':`<button type="button" data-act="rmItem" data-k="${k}" data-v="${esc(m)}" aria-label="${esc(m)}を消す" class="${rmArm===k+':'+m?'arm':''}">${rmArm===k+':'+m?'消す？':'×'}</button>`}</li>${k==='subj'&&colOpen===m?`<li class="pal">${ALLC.map(c=>`<button type="button" class="sw${col(m)===c?' on':''}" data-act="setCol" data-v="${esc(m)}" data-c="${c}" style="--c:${c}" aria-label="この色にする"></button>`).join('')}</li>`:''}`).join('')}</ul>`;
@@ -889,7 +889,7 @@ document.addEventListener('click',e=>{
   else if(a==='mvItem'){readEdit();const arr=b.dataset.k==='subj'?S.subjects:S.kinds;const key=x=>b.dataset.k==='subj'?x.n:x;const i=arr.findIndex(x=>key(x)===b.dataset.v),j=i+(+b.dataset.d);if(i>=0&&j>=0&&j<arr.length){const t=arr[i];arr[i]=arr[j];arr[j]=t}reEd()}
   else if(a==='rmItem'){readEdit();const v=b.dataset.v;if(rmArm!==b.dataset.k+':'+v){rmArm=b.dataset.k+':'+v;reEd();return}rmArm='';
     if(b.dataset.k==='subj'){S.subjects=S.subjects.filter(s=>s.n!==v);if(ed.subject===v)ed.subject=subjNames()[0]}
-    else{S.kinds=S.kinds.filter(k=>k!==v);if(ed.src===v)ed.src='自習';if(filter==='k:'+v)filter='todo'}
+    else{S.kinds=S.kinds.filter(k=>k!==v);if(ed.src===v)ed.src=S.kinds[0];if(filter==='k:'+v)filter='todo'}
     reEd()}
   else if(a==='rep1'){readEdit();ed.rep='';ed.days=[];renderEdit()}
   else if(a==='repAll'){readEdit();ed.rep='days';ed.days=[0,1,2,3,4,5,6];renderEdit()}
@@ -915,7 +915,7 @@ document.addEventListener('click',e=>{
     if(rest.id&&tsec!=null)setTaskTotal(rest,tsec);
     closeSheet();save()}
   else if(a==='iadd'){const add=imp.cands.filter(c=>c.on&&c.title.trim()).map(c=>({id:uid(),title:c.title.trim(),subject:c.subject,cls:c.cls,due:okDate(c.due),time:c.time,src:'Classroom',done:false,note:c.note,goal:1,cnt:0,rep:''}));
-    S.tasks.push(...add);closeSheet();save();setStatus(add.length+'件追加しました')}
+    if(add.length&&!S.kinds.includes('Classroom'))S.kinds.push('Classroom');S.tasks.push(...add);closeSheet();save();setStatus(add.length+'件追加しました')}
 });
 document.addEventListener('keydown',e=>{
   if(e.target.classList&&e.target.classList.contains('wh')&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();e.target.scrollTop+=(e.key==='ArrowDown'?ROW:-ROW);return}
