@@ -56,7 +56,7 @@ h1{margin:0;font-family:Yomogi,cursive;font-weight:400;font-size:22px;line-heigh
 .mot b{color:var(--pinkd);font-size:15px;font-variant-numeric:tabular-nums}
 .prog{height:10px;border-radius:5px;background:var(--card);overflow:hidden}
 .hrow{margin:0 0 14px}
-.mon{display:block;font-size:17px;font-weight:400;color:var(--ink);margin:0 2px 8px;font-variant-numeric:tabular-nums}
+.mrow{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px}.mon{font-size:17px;font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums}
 .prog i{display:block;height:100%;border-radius:5px;background:repeating-linear-gradient(-45deg,var(--pink) 0 6px,color-mix(in srgb,var(--pink) 70%,#fff) 6px 12px)}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .day{border:0;background:none;border-radius:14px;padding:4px 0 6px;cursor:pointer;display:grid;justify-items:center;gap:2px;min-height:64px}
@@ -68,7 +68,7 @@ h1{margin:0;font-family:Yomogi,cursive;font-weight:400;font-size:22px;line-heigh
 .day[aria-pressed=true]{background:var(--card)}
 .dots{display:flex;gap:3px;height:6px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
-.wknote{font-size:13px;color:var(--mut);margin:8px 2px 0}
+.wknote{font-size:13px;color:var(--mut)}
 .acts{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin:16px 0 12px}
 .btn{min-height:48px;border-radius:999px;border:1.5px dashed var(--pink);background:var(--paper);font-weight:400;padding:10px 14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--pinkd)}
 .btn.pri{background:var(--pink);color:var(--onacc);border:1.5px solid var(--pink);box-shadow:0 3px 0 var(--pinkd)}
@@ -77,6 +77,7 @@ h1{margin:0;font-family:Yomogi,cursive;font-weight:400;font-size:22px;line-heigh
 .btn:focus-visible,.chip:focus-visible,.chk:focus-visible,.row:focus-visible,.day:focus-visible,.seg button:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
 .btn:disabled{opacity:.45;cursor:default;box-shadow:none}
 .btn svg{width:20px;height:20px;flex:none}
+.ic2{display:inline-flex;gap:1px}.ic2 svg{width:19px;height:19px}
 .note{font-size:13px;color:var(--mut);margin:0 0 10px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
 .chip{flex:none;min-height:38px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-weight:400;cursor:pointer;font-size:15px}
@@ -143,6 +144,7 @@ textarea.in{min-height:64px;resize:vertical}
 .foot{display:flex;gap:10px;margin-top:18px}
 .foot .btn{flex:1}
 .btn.del{color:var(--red);border-color:var(--line);border-style:solid;flex:0 0 auto}
+.txtp{font-size:13px;color:var(--mut);background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:12px;max-height:96px;overflow:hidden;white-space:pre-wrap;line-height:1.5;mask-image:linear-gradient(#000 70%,transparent)}
 .thumbs{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
 .thumbs img{height:110px;border-radius:10px;border:1px solid var(--line);flex:none}
 .reading{display:flex;align-items:center;gap:10px;padding:14px;background:var(--card);border-radius:14px;font-weight:400}
@@ -450,6 +452,7 @@ let filter='todo';try{filter=sessionStorage.getItem('kk-f')||'todo'}catch(e){}
 let art=null,ai=null,aiImg=false,canWrite=true,timer=null,statusMsg='',popId='';
 let ed=null,imp=null,delArm=false,selDay='',rmArm='';
 const ICAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const IDOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M8.5 9h7M12 9v7"/></svg>';
 const IPLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
 const IGEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 const IPAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.6-1-2.7 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1.2" fill="currentColor"/></svg>';
@@ -489,12 +492,11 @@ function render(){
   $('#app').innerHTML=`<div class="wrap"><header class="bar"><h1>コツコツ</h1><div class="hd"><span class="tab">${d.getMonth()+1}/${d.getDate()}<small>${WD[d.getDay()]}曜日</small></span><button class="ic" data-act="skin" aria-label="設定">${IGEAR}</button></div></header>
   <section class="hero">
 
-  <div class="hrow"><b class="mon">${toD(t0).getMonth()+1}月</b><div class="prog" role="img" aria-label="今週の完了 ${wDone}/${wAll}"><i style="width:${wAll?Math.round(wDone/wAll*100):0}%"></i></div></div>
-  <div class="week">${days}</div>
-  <p class="wknote">今週 ${wDone}/${wAll} 完了</p></section>
+  <div class="hrow"><div class="mrow"><b class="mon">${toD(t0).getMonth()+1}月</b><span class="wknote">今週 ${wDone}/${wAll} 完了</span></div><div class="prog" role="img" aria-label="今週の完了 ${wDone}/${wAll}"><i style="width:${wAll?Math.round(wDone/wAll*100):0}%"></i></div></div>
+  <div class="week">${days}</div></section>
 </div>
   <main class="wrap">
-  <div class="acts"><button class="btn pri" id="b-shot" data-act="shotMenu"${ai&&aiImg?'':' disabled'}>${ICAM}スクショから追加</button><button class="btn" id="b-add" data-act="add">${IPLUS}追加</button></div>
+  <div class="acts"><button class="btn pri" id="b-shot" data-act="shotMenu"${ai&&aiImg?'':' disabled'}><span class="ic2">${ICAM}${IDOC}</span>貼り付て追加</button><button class="btn" id="b-add" data-act="add">${IPLUS}追加</button></div>
   <div class="chips" role="group" aria-label="表示の切り替え">${chips.map(c=>`<button class="chip" data-act="filter" data-f="${esc(c[0])}" aria-pressed="${filter===c[0]}">${esc(c[1])}<i>${c[2]}</i></button>`).join('')}</div>
   ${selDay?`<div class="samp"><span>${esc(fmtDue({due:selDay}))} のタスクだけ表示中</span><button data-act="allDays">全部表示</button></div>`:''}
   ${hasSample?'<div class="samp"><span>サンプル表示中</span><button data-act="clearSample">サンプルを消す</button></div>':''}
@@ -586,10 +588,9 @@ function mgrAdd(){
   reEd();setTimeout(()=>{const j=$('#m-new');if(j)j.focus()},30);
 }
 /* ---------- screenshot import ---------- */
-function aiPrompt(){
+function aiPrompt(txt){
   const t=today();const w=WD[toD(t).getDay()];
-  return `あなたは中高生の課題整理アシスタントです。添付画像はGoogle Classroomのスクリーンショットです。
-画面に写っている「課題・提出物・テスト・やること」を全部抜き出してください。
+  return `あなたは中高生の課題整理アシスタントです。${txt?'下の「貼り付けた文章」は、Google Classroomなどからコピーした文章です。\n文章に書かれている':'添付画像はGoogle Classroomのスクリーンショットです。\n画面に写っている'}「課題・提出物・テスト・やること」を全部抜き出してください。
 今日は${t}（${w}曜日）です。
 ルール:
 - 期限の「今日」「明日」「11月30日」「12/2 23:59」などは due を YYYY-MM-DD に変換。年が無ければ今日以降で一番近い日付。期限が無ければ null。
@@ -604,7 +605,7 @@ function aiPrompt(){
 - 画面に無いことは作らない。読めない部分は推測せず空にする。
 出力はJSON配列だけ。説明文やコードブロックは付けない:
 [{"title":"課題名","subject":"数学","cls":"2年B組 数学","due":"2026-12-01","time":"23:59","done":false,"note":"補足があれば短く"}]
-課題が1つも無ければ [] を返す。`;
+課題が1つも無ければ [] を返す。${txt?'\n\n【貼り付けた文章】\n'+txt:''}`;
 }
 function parseArr(text){
   const a=text.indexOf('['),b=text.lastIndexOf(']');if(a<0||b<a)throw new Error('parse');
@@ -620,6 +621,21 @@ async function shrink(file){
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));
   return{url,blob:blob||file};
+}
+async function startText(txt){
+  txt=String(txt).trim().slice(0,8000);if(!txt)return;
+  imp={urls:[],txt,status:'reading',cands:[],err:''};renderImp();$('#ov').hidden=false;
+  try{
+    const r=await ai(aiPrompt(txt),{modelTier:'default'});
+    const arr=parseArr(r.text||'');
+    const ex=S.tasks.map(t=>norm(t.title));
+    imp.cands=arr.map(c=>{const dup=ex.includes(norm(c.title));return{...c,dup,on:!dup&&!c.done}});
+    imp.status='review';
+  }catch(e){
+    imp.status='error';
+    imp.err=e&&e.code==='limit'?`今日の読み取りは${(e.data&&e.data.limit)||3}回までだよ。また明日ね。`:e&&e.code==='rate_limited'?'混み合っています。少し待ってからもう一度試してね。':e&&e.code==='not_granted'?'AIの利用が許可されていません。':'うまく読み取れなかったよ。課題の部分をコピーしてもう一度試してね。';
+  }
+  renderImp();
 }
 async function startImport(files){
   files=[...files].slice(0,6);if(!files.length)return;
@@ -638,7 +654,7 @@ async function startImport(files){
   renderImp();
 }
 function renderImp(){
-  const th=imp.urls.length?`<div class="thumbs">${imp.urls.map(u=>`<img src="${esc(u)}" alt="スクリーンショット">`).join('')}</div>`:'';
+  const th=imp.urls.length?`<div class="thumbs">${imp.urls.map(u=>`<img src="${esc(u)}" alt="スクリーンショット">`).join('')}</div>`:imp.txt?`<div class="txtp">${esc(imp.txt)}</div>`:'';
   let mid='';
   if(imp.status==='reading')mid='<div class="reading"><div class="spin"></div>読み取り中…</div>';
   else if(imp.status==='error')mid=`<p class="err">${esc(imp.err)}</p>`;
@@ -877,7 +893,7 @@ document.addEventListener('click',e=>{
   else if(a==='calMore'){calBack+=30;renderCal(calFrom())}
   else if(a==='allDays'){selDay='';render()}
   else if(a==='filter'){filter=b.dataset.f;try{sessionStorage.setItem('kk-f',filter)}catch(e){}render()}
-  else if(a==='shotMenu'){ed=null;imp=null;$('#sheet').innerHTML=`<div class="shd"><h2>スクショから追加</h2><button class="x" data-act="close" aria-label="とじる">×</button></div><div class="paste big" id="paste" contenteditable="true" inputmode="none" role="textbox" aria-label="スクショを貼り付け" data-ph="ここを長押しして貼り付け"></div><button class="btn plain" style="width:100%" data-act="shot">${ICAM}写真から選ぶ</button>`;$('#ov').hidden=false;placeTop()}
+  else if(a==='shotMenu'){ed=null;imp=null;$('#sheet').innerHTML=`<div class="shd"><h2>貼り付て追加</h2><button class="x" data-act="close" aria-label="とじる">×</button></div><div class="paste big" id="paste" contenteditable="true" inputmode="none" role="textbox" aria-label="スクショを貼り付け" data-ph="ここを長押しして貼り付け（スクショ・文字）"></div><button class="btn plain" style="width:100%" data-act="shot">${ICAM}写真から選ぶ</button>`;$('#ov').hidden=false;placeTop()}
   else if(a==='shot'){const f=$('#file');f.value='';f.click()}
   else if(a==='clearSample'){S.tasks=S.tasks.filter(t=>!t.sample);save()}
   else if(a==='clearDone'){S.tasks=S.tasks.filter(t=>!t.done||t.rep==='week');save()}
@@ -943,7 +959,7 @@ document.addEventListener('paste',e=>{
   if(inField)return;const fs=pastedImages(e);
   if(onPaste)e.preventDefault();
   if(fs.length&&ai&&(onPaste||$('#ov').hidden)){e.preventDefault();const p=$('#paste');if(p){p.textContent='';p.blur()}startImport(fs)}
-  else if(onPaste)setStatus('画像が見つからなかったよ');
+  else if(onPaste||$('#ov').hidden){const tx=(e.clipboardData&&e.clipboardData.getData('text/plain'))||'';if(tx.trim()&&ai){if(!onPaste)return;e.preventDefault();const p=$('#paste');if(p){p.textContent='';p.blur()}startText(tx)}else if(onPaste)setStatus('貼り付けるものが見つからなかったよ')}
 });
 document.addEventListener('input',e=>{if(e.target.id==='paste')e.target.textContent=''});
 document.addEventListener('change',e=>{if(e.target.id==='file'&&e.target.files.length&&ai)startImport(e.target.files)});
