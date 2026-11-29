@@ -54,7 +54,9 @@ h1{margin:0;font-family:Yomogi,cursive;font-weight:400;font-size:22px;line-heigh
 .mot{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
 .mot span{background:var(--card);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:400;white-space:nowrap}
 .mot b{color:var(--pinkd);font-size:15px;font-variant-numeric:tabular-nums}
-.prog{height:10px;border-radius:5px;background:var(--card);margin:12px 0 12px;overflow:hidden}
+.prog{height:10px;border-radius:5px;background:var(--card);overflow:hidden}
+.hrow{margin:0 0 14px}
+.mon{display:block;font-size:17px;font-weight:400;color:var(--ink);margin:0 2px 8px;font-variant-numeric:tabular-nums}
 .prog i{display:block;height:100%;border-radius:5px;background:repeating-linear-gradient(-45deg,var(--pink) 0 6px,color-mix(in srgb,var(--pink) 70%,#fff) 6px 12px)}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .day{border:0;background:none;border-radius:14px;padding:4px 0 6px;cursor:pointer;display:grid;justify-items:center;gap:2px;min-height:64px}
@@ -62,6 +64,7 @@ h1{margin:0;font-family:Yomogi,cursive;font-weight:400;font-size:22px;line-heigh
 .day b{font-size:17px;font-weight:400;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-variant-numeric:tabular-nums}
 .day.sun small{color:var(--red)}.day.sat small{color:#4f86d9}
 .day.tdy b{background:var(--pink);color:var(--onacc)}
+.day.past{opacity:.4}
 .day[aria-pressed=true]{background:var(--card)}
 .dots{display:flex;gap:3px;height:6px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
@@ -112,6 +115,8 @@ ul.list{list-style:none;margin:0;padding:0 14px;background:var(--paper);border-r
 @keyframes stamp{0%{opacity:0;transform:translateX(-50%) rotate(-8deg) scale(1.8)}15%{opacity:1;transform:translateX(-50%) rotate(-8deg) scale(1)}80%{opacity:1}100%{opacity:0}}
 .ov{position:fixed;inset:0;background:rgb(40 20 35/.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
 .ov[hidden]{display:none}
+.ov.top{align-items:flex-start}.ov.top .sheet{margin-top:var(--mt,12px);max-height:calc(100% - var(--mt,12px) - 12px);border-radius:24px;width:calc(100% - 20px);padding-bottom:18px;animation:dropin .18s ease-out}
+@keyframes dropin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .sheet{background:var(--paper);width:100%;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;max-width:620px;max-height:90%;overflow-y:auto;border-radius:24px 24px 0 0;padding:20px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px))}
 @media(min-width:700px){.ov{align-items:center}.sheet{border-radius:24px;max-height:86%}}
 .sheet h2{font-family:Yomogi,cursive;font-weight:400;font-size:22px;margin:0 0 12px;line-height:1.2}
@@ -473,17 +478,18 @@ function render(){
   if(!list.length)body=filter==='done'?'<div class="empty"><b>まだ完了はないよ</b></div>':'<div class="empty"><b>予定なし</b></div>';
   const chips=[['todo','すべて',n.left],...S.kinds.map(k=>['k:'+k,k,n.k[k]]),['done','完了',n.done],['study','勉強記録',S.study.length]];
   const hasSample=S.tasks.some(t=>t.sample);
-  const t0=today();const wk=[...Array(7)].map((_,i)=>{const x=toD(t0);x.setDate(x.getDate()+i);return x});
+  const t0=today();const wk=[...Array(7)].map((_,i)=>{const x=toD(t0);x.setDate(x.getDate()-x.getDay()+i);return x});const wkStart=ymd(wk[0]);
   const wkEnd=ymd(wk[6]);
-  const inWk=S.tasks.filter(t=>t.due&&t.due<=wkEnd&&(t.due>=t0||!t.done));
+  const inWk=S.tasks.filter(t=>t.due&&t.due<=wkEnd&&(t.due>=wkStart||!t.done));
   const wDone=inWk.filter(t=>t.done).length,wAll=inWk.length;
   const days=wk.map((x,i)=>{const s=ymd(x);const ts=S.tasks.filter(t=>!t.done&&t.due===s).slice(0,4);
-    return `<button class="day${i===0?' tdy':''}${x.getDay()===0?' sun':x.getDay()===6?' sat':''}" data-act="day" data-d="${s}" aria-pressed="${selDay===s}" aria-label="${x.getMonth()+1}月${x.getDate()}日 ${ts.length}件"><small>${i===0?'今日':WD[x.getDay()]}</small><b>${x.getDate()}</b><span class="dots">${ts.map(t=>`<i style="--c:${col(t.subject)}"></i>`).join('')}</span></button>`}).join('');
+    const isT=s===t0,past=s<t0;
+    return `<button class="day${isT?' tdy':''}${past?' past':''}${x.getDay()===0?' sun':x.getDay()===6?' sat':''}" data-act="day" data-d="${s}" aria-pressed="${selDay===s}" aria-label="${x.getMonth()+1}月${x.getDate()}日 ${ts.length}件"><small>${isT?'今日':WD[x.getDay()]}</small><b>${x.getDate()}</b><span class="dots">${ts.map(t=>`<i style="--c:${col(t.subject)}"></i>`).join('')}</span></button>`}).join('');
   const todayN=S.log[t0]||0,stk=streak();
   $('#app').innerHTML=`<div class="wrap"><header class="bar"><h1>コツコツ</h1><div class="hd"><span class="tab">${d.getMonth()+1}/${d.getDate()}<small>${WD[d.getDay()]}曜日</small></span><button class="ic" data-act="skin" aria-label="設定">${IGEAR}</button></div></header>
   <section class="hero">
 
-  <div class="prog" role="img" aria-label="今週の完了 ${wDone}/${wAll}"><i style="width:${wAll?Math.round(wDone/wAll*100):0}%"></i></div>
+  <div class="hrow"><b class="mon">${toD(t0).getMonth()+1}月</b><div class="prog" role="img" aria-label="今週の完了 ${wDone}/${wAll}"><i style="width:${wAll?Math.round(wDone/wAll*100):0}%"></i></div></div>
   <div class="week">${days}</div>
   <p class="wknote">今週 ${wDone}/${wAll} 完了</p></section>
 </div>
@@ -501,7 +507,7 @@ function render(){
 function stamp(sub,main){return;const p=main?[main,sub]:PRAISE[Math.floor(Math.random()*PRAISE.length)];const fx=$('#fx');fx.innerHTML='';const el=document.createElement('div');el.className='stamp';el.append(p[0]);const s=document.createElement('small');s.textContent=sub&&sub!=='完了'?sub:p[1];el.append(s);fx.append(el);setTimeout(()=>{if(el.parentNode)el.remove()},1700)}
 
 /* ---------- edit sheet ---------- */
-function openEdit(t){
+function openEdit(t){unTop();
   delArm=false;
   ed=t?{goal:1,cnt:0,rep:'',...t,days:[...(t.days||[])],due:t.rep==='days'?(t.end||''):t.due}:{id:'',title:'',subject:subjNames()[0]||'その他',cls:'',due:selDay||today(),time:'',src:S.kinds[0]||'自習',done:false,note:'',goal:1,cnt:0,rep:'',days:[]};
   ed.adding='';ed.tsec=null;renderEdit();$('#ov').hidden=false;initWheels();setTimeout(()=>{const i=$('#e-title');if(i&&!t)i.focus()},50);
@@ -694,7 +700,7 @@ let calBack=45;
 const addD=(s,n)=>{const x=toD(s);x.setDate(x.getDate()+n);return ymd(x)};
 const calFrom=()=>addD(today(),-calBack);
 let calPick='';
-function openCal(d){ed=null;imp=null;calPick='';$('#ov').hidden=false;renderCal(d||today())}
+function openCal(d){unTop();ed=null;imp=null;calPick='';$('#ov').hidden=false;renderCal(d||today())}
 function planned(d){const t0=today();if(d<t0)return S.tasks.filter(t=>!t.done&&t.due===d);
   return S.tasks.filter(t=>{if(t.done)return false;if(t.rep==='days'){if(d<t.due)return false;if(t.end&&d>t.end)return false;return t.days.includes(toD(d).getDay())}return t.due===d})}
 function renderCal(focus){
@@ -714,7 +720,7 @@ function renderCal(focus){
   const el=focus&&document.getElementById('cd-'+focus);const sh=$('#sheet');
   if(el){const go=()=>{const hd=sh.querySelector('.shd');const hb=hd?hd.getBoundingClientRect().bottom:sh.getBoundingClientRect().top;const need=el.getBoundingClientRect().top-hb-6;const room=sh.scrollHeight-sh.clientHeight-sh.scrollTop;const cal=sh.querySelector('.cal');if(cal&&need>room)cal.style.paddingBottom=(parseFloat(cal.style.paddingBottom||0)+need-room)+'px';sh.scrollTop+=need};go();requestAnimationFrame(()=>requestAnimationFrame(go));setTimeout(go,250)}
 }
-function openSkin(){ed=null;imp=null;renderSkin();$('#ov').hidden=false}
+function openSkin(){unTop();ed=null;imp=null;renderSkin();$('#ov').hidden=false}
 const FONTS=[['maru','まるゴシック','"Zen Maru Gothic"'],['goth','ゴシック','"Zen Kaku Gothic New"'],['kiwi','やわらか','"Kiwi Maru"'],['klee','手書き風','"Klee One"'],['mincho','明朝','"Zen Old Mincho"']];
 const PATS=[['auto','テーマのまま'],['grid','方眼'],['dot','ドット'],['note','ノート'],['plain','無地'],['wc','水彩'],['check','チェック']];
 const applyPat=()=>{if(S.pat==='blanket'||S.pat==='latte')S.pat='check';const k=PATS.some(x=>x[0]===S.pat)?S.pat:'auto';if(k==='auto')delete document.documentElement.dataset.pat;else document.documentElement.dataset.pat=k};
@@ -769,7 +775,7 @@ function stackChart(days){
 }
 let wkOff=0;
 function chartCard(){
-  const m0=toD(monKey(today()));m0.setDate(m0.getDate()-7*wkOff);const days=[...Array(7)].map((_,i)=>{const x=new Date(m0);x.setDate(x.getDate()+i);return x});
+  const m0=toD(today());m0.setDate(m0.getDate()-m0.getDay()-7*wkOff);const days=[...Array(7)].map((_,i)=>{const x=new Date(m0);x.setDate(x.getDate()+i);return x});
   const tot=days.reduce((a,x)=>a+studyOn(ymd(x)),0);const f=x=>(x.getMonth()+1)+'/'+x.getDate();
   const title=wkOff===0?'今週の勉強':wkOff===1?'先週の勉強':f(days[0])+'〜'+f(days[6]);
   return `<section class="chart"><div class="chd"><button class="wk" data-act="wkPrev" aria-label="前の週">◀</button><h2>${title} <em>${esc(fmtMin(tot))}</em></h2><button class="wk" data-act="wkNext" aria-label="次の週"${wkOff?'':' disabled'}>▶</button></div>${stackChart(days)}</section>`;
@@ -837,7 +843,9 @@ async function trySignup(){
   catch(e){akey='';kErr(e.code==='bad_invite'?'招待コードがちがうよ':e.code==='taken'?'そのパスワードは使えないよ。別のにしてね':e.code==='short_key'?'パスワードは6文字以上にしてね':'つながらなかった。電波を確認してね')}
 }
 const b64=blob=>new Promise((ok,ng)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=ng;fr.readAsDataURL(blob)});
-function closeSheet(){$('#ov').hidden=true;ed=null;imp=null;$('#sheet').innerHTML=''}
+function placeTop(){const o=$('#ov'),sh=$('#sheet'),bt=$('#b-shot');if(!bt)return;const r=bt.getBoundingClientRect();o.classList.add('top');o.style.setProperty('--mt','0px');const p=$('#paste');const off=p?p.getBoundingClientRect().top-sh.getBoundingClientRect().top+p.offsetHeight/2:80;o.style.setProperty('--mt',Math.max(12,Math.min(r.top+r.height/2-off,innerHeight-sh.offsetHeight-12))+'px')}
+function unTop(){$('#ov').classList.remove('top');$('#ov').style.removeProperty('--mt')}
+function closeSheet(){unTop();$('#ov').hidden=true;ed=null;imp=null;$('#sheet').innerHTML=''}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
@@ -869,7 +877,7 @@ document.addEventListener('click',e=>{
   else if(a==='calMore'){calBack+=30;renderCal(calFrom())}
   else if(a==='allDays'){selDay='';render()}
   else if(a==='filter'){filter=b.dataset.f;try{sessionStorage.setItem('kk-f',filter)}catch(e){}render()}
-  else if(a==='shotMenu'){ed=null;imp=null;$('#sheet').innerHTML=`<div class="shd"><h2>スクショから追加</h2><button class="x" data-act="close" aria-label="とじる">×</button></div><div class="paste big" id="paste" contenteditable="true" inputmode="none" role="textbox" aria-label="スクショを貼り付け" data-ph="ここを長押しして貼り付け"></div><button class="btn plain" style="width:100%" data-act="shot">${ICAM}写真から選ぶ</button>`;$('#ov').hidden=false}
+  else if(a==='shotMenu'){ed=null;imp=null;$('#sheet').innerHTML=`<div class="shd"><h2>スクショから追加</h2><button class="x" data-act="close" aria-label="とじる">×</button></div><div class="paste big" id="paste" contenteditable="true" inputmode="none" role="textbox" aria-label="スクショを貼り付け" data-ph="ここを長押しして貼り付け"></div><button class="btn plain" style="width:100%" data-act="shot">${ICAM}写真から選ぶ</button>`;$('#ov').hidden=false;placeTop()}
   else if(a==='shot'){const f=$('#file');f.value='';f.click()}
   else if(a==='clearSample'){S.tasks=S.tasks.filter(t=>!t.sample);save()}
   else if(a==='clearDone'){S.tasks=S.tasks.filter(t=>!t.done||t.rep==='week');save()}
